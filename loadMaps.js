@@ -12,7 +12,7 @@ class LoadMaps {
         if (NODE_ENV === "development") {
             arMapsToLoad.push(this.readMap(272));
         } else {
-            for (let i = 1; i < 291; i++) {
+            for (let i = 1; i < 65; i++) {
                 arMapsToLoad.push(this.readMap(i));
             }
         }
