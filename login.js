@@ -97,7 +97,7 @@ function Login() {
         attrFuerza: 18,
         attrAgilidad: 18
       };
-          }else}
+          }else{
   personaje = _.cloneDeep(character);
           }
 
