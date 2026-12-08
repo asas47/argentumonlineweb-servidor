@@ -66,18 +66,24 @@ function Login() {
     */
                 let personaje;
           if (!character || !character.items) {
-    personaje = {          
-        name: "Admin",
+    personaje = {
+        nameCharacter: "Admin",
+        idClase: 1,
+        idRaza: 1,
+        idGenero: 1,
         map: 1,
         posX: 50,
         posY: 50,
-        body: 1,
-        head: 1,
-        hp: 100,
+        idBody: 1,
+        idHead: 1,
+        idWeapon: 0,
+        idShield: 0,
+        idHelmet: 0,
+        minHp: 100,
         maxHp: 100,
-        mana: 100,
-        maxMana: 100,
-        sta: 100,
+        minMan: 100,
+        maxMan: 100,
+        minSta: 100,
         maxSta: 100,
         minHit: 10,
         maxHit: 20,
@@ -91,7 +97,7 @@ function Login() {
         attrFuerza: 18,
         attrAgilidad: 18
       };
-    }else{
+          }else}
   personaje = _.cloneDeep(character);
           }
 
