@@ -31,8 +31,10 @@ function Login() {
         idChar
     ) {
         try {
-                let character = null;           
-                    /*`/character?idAccount=/*$idAccount}&idCharacter=${idCharacter}&email=${email}`,
+                let character = null; 
+            const date = new Date();
+
+                    /*`/character?idAccount=$idAccount}&idCharacter=${idCharacter}&email=${email}`,
                     
                         headers: {
                             Authorization: vars.tokenAuth
