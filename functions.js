@@ -80,7 +80,7 @@ function Funct() {
     };
 
     const configProd = {
-        url: "https://argentumonlineweb-cliente.onrender.com/api";
+        url: "https://argentumonlineweb-cliente.onrender.com/api"
     };
 
     this.fetchUrl = async (url, options = {}) => {
