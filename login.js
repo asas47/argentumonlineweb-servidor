@@ -31,10 +31,9 @@ function Login() {
         idChar
     ) {
         try {
-            if (idAccount && email) {
-                const result = await funct.fetchUrl(
-                    `/character?idAccount=${idAccount}&idCharacter=${idCharacter}&email=${email}`,
-                    {
+                let character = null;           
+                    /*`/character?idAccount=/*$idAccount}&idCharacter=${idCharacter}&email=${email}`,
+                    
                         headers: {
                             Authorization: vars.tokenAuth
                         }
@@ -62,7 +61,7 @@ function Login() {
                 }
 
                 const date = new Date();
-    
+    */
                 let personaje;
           if (!character || !character.items) {
     personaje = {          
