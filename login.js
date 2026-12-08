@@ -45,7 +45,6 @@ function Login() {
 
                 if (
                     !result.account._id ||
-                    (typeGame == 1 && !result.character._id)
                 ) {
                     ws.close();
                     return;
