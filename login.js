@@ -44,7 +44,7 @@ function Login() {
                 const { account, character } = result;
 
                 if (
-                    !result.account._id ||
+                    !result.account._id
                 ) {
                     ws.close();
                     return;
