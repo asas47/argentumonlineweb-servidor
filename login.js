@@ -53,7 +53,7 @@ function Login() {
 
                 login.disconnectAllCharacters(ws, account);
 
-                if (typeGame == 2) {
+                if (false) {
                     return this.connectCharacterPvP(
                         ws,
                         account.name,
