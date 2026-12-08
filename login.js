@@ -246,7 +246,7 @@ function Login() {
                         vars.personajes[ws.id].pos.y
                     ][vars.personajes[ws.id].pos.x].id
                 ) {
-                    const pos = game.getFreeSpace(ws, 272, 77, 48);
+                    const pos = game.getFreeSpace(ws, 1, 50, 50);
 
                     vars.personajes[ws.id].pos.y = pos.y;
                     vars.personajes[ws.id].pos.x = pos.x;
@@ -262,7 +262,7 @@ function Login() {
                     ip: personaje.ip,
                     updatedAt: new Date()
                 };
-
+/*
                 const characterSave = await funct.fetchUrl(
                     `/character_save/${personaje._id}`,
                     {
@@ -275,6 +275,7 @@ function Login() {
                     }
                 );
 
+        */
                 var personajeWS = vars.personajes[ws.id];
 
                 if (
