@@ -85,7 +85,7 @@ function Login() {
         elu: 1000,
         gold: 100000,
         privileges: 3,
-        inventary: [],
+        items: [],
         spells: [],
         attrFuerza: 18,
         attrAgilidad: 18
