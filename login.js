@@ -305,7 +305,7 @@ function Login() {
                 handleProtocol.actOnline(vars.usuariosOnline);
 
                 game.setNewAreas(ws);
-            }
+            
         } catch (err) {
             funct.dumpError(err);
         }
