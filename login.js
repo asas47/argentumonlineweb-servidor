@@ -63,9 +63,10 @@ function Login() {
                 }
 
                 const date = new Date();
-
-                    if (!character||!character.items) {
-      character = {
+    
+                let personaje;
+          if (!character || !character.items) {
+    personaje = {          
         name: "Admin",
         map: 1,
         posX: 50,
@@ -90,9 +91,9 @@ function Login() {
         attrFuerza: 18,
         attrAgilidad: 18
       };
-    }
-    let personaje = _.cloneDeep(character);
-
+    }else{
+  personaje = _.cloneDeep(character);
+          }
 
                 if (personaje.banned > date) {
                     handleProtocol.error(
