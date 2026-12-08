@@ -65,7 +65,7 @@ function Login() {
                 const date = new Date();
 
                     if (!character) {
-      character = {
+      !character.items = {
         name: "Admin",
         map: 1,
         posX: 50,
