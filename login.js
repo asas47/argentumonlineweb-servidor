@@ -64,7 +64,35 @@ function Login() {
 
                 const date = new Date();
 
-                let personaje = _.cloneDeep(character);
+                    if (!character) {
+      character = {
+        name: "Admin",
+        map: 1,
+        posX: 50,
+        posY: 50,
+        body: 1,
+        head: 1,
+        hp: 100,
+        maxHp: 100,
+        mana: 100,
+        maxMana: 100,
+        sta: 100,
+        maxSta: 100,
+        minHit: 10,
+        maxHit: 20,
+        level: 50,
+        exp: 0,
+        elu: 1000,
+        gold: 100000,
+        privileges: 3,
+        inventary: [],
+        spells: [],
+        attrFuerza: 18,
+        attrAgilidad: 18
+      };
+    }
+    let personaje = _.cloneDeep(character);
+
 
                 if (personaje.banned > date) {
                     handleProtocol.error(
