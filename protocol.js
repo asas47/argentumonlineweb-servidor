@@ -536,3 +536,65 @@ function attackRange(ws) {
 
         if (tileSelected.id) {
             var pjSelected = vars.personajes[tileSelected.id] || vars.npcs[tileSelected.id];
+            if (pjSelected && !pjSelected.dead && pjSelected.hp > 0) {
+                var dmg = pjSelected.isNpc ? game.userDmgNpc(ws.id, pjSelected.id) : game.userDmgUser(ws.id, pjSelected.id);
+                if (dmg) {
+                    game.loopArea(ws, function(target) {
+                        if (!target.isNpc) handleProtocol.dialog(ws.id, '' + dmg, '', 'red', 0, vars.clients[target.id]);
+                    });
+                    respawn.muere(ws, tileSelected.id);
+                }
+            }
+        }
+        game.quitarUserInvItem(ws.id, user.idItemArrow, 1);
+    } catch (err) {
+        funct.dumpError(err);
+    }
+}
+
+function attackSpell(ws) {
+    try {
+        if (!game.existPjOrClose(ws)) return;
+        var user = vars.personajes[ws.id];
+
+        if (user.dead || user.meditar) return;
+        if (+Date.now() - user.hitSpell < 750) return;
+        user.hitSpell = +Date.now();
+
+        var idPos = pkg.getByte();
+        if (!user.spells[idPos]) return;
+
+        var idSpell = user.spells[idPos].idSpell;
+        var datSpell = vars.datSpell[idSpell];
+        if (user.mana < datSpell.manaRequired) return;
+
+        var pos = { x: pkg.getByte(), y: pkg.getByte() };
+        if (pos.x < 0 || pos.x > 100 || pos.y < 0 || pos.y > 100) return;
+
+        var tileSelected = vars.mapData[user.map][pos.y][pos.x];
+        if (!tileSelected.id) tileSelected = vars.mapData[user.map][pos.y + 1][pos.x];
+
+        if (tileSelected.id) {
+            var pjSelected = vars.personajes[tileSelected.id] || vars.npcs[tileSelected.id];
+            if (!pjSelected || pjSelected.dead) return;
+
+            var dmg = pjSelected.isNpc ? game.userSpellNpc(ws.id, pjSelected.id, idSpell) : game.userSpellUser(ws.id, pjSelected.id, idSpell);
+            if (dmg !== 0) {
+                user.mana -= datSpell.manaRequired;
+                game.loopArea(ws, function(client) {
+                    if (!client.isNpc) {
+                        handleProtocol.animFX(tileSelected.id, datSpell.fxGrh, vars.clients[client.id]);
+                        handleProtocol.playSound(tileSelected.id, datSpell.wav, vars.clients[client.id]);
+                        handleProtocol.dialog(ws.id, datSpell.palabrasMagicas, '', '#E69500', 0, vars.clients[client.id]);
+                    }
+                });
+                handleProtocol.updateMana(user.mana, ws);
+                respawn.muere(ws, tileSelected.id);
+            }
+        }
+    } catch (err) {
+        funct.dumpError(err);
+    }
+}
+
+module.exports = protocol;
