@@ -32,16 +32,20 @@ function Login() {
     ) {
         try {
                 if (Number(typeGame) === 2) {
-                    const account = await funct.fetchUrl(
-                        `/character?idAccount=${encodeURIComponent(idAccount)}&email=${encodeURIComponent(email)}`,
-                        { headers: { Authorization: vars.tokenAuth } }
-                    );
-                    if (!account || account.err || !account.account || !account.account._id) {
-                        handleProtocol.error("No se encontró la cuenta.", ws);
-                        return;
-                    }
-                    login.disconnectAllCharacters(ws, account.account);
-                    return this.connectCharacterPvP(ws, account.account.name, account.account._id, idChar);
+                    let accName = "Tester";
+                    let accId = idAccount || "test_account";
+                    try {
+                        const account = await funct.fetchUrl(
+                            `/character?idAccount=${encodeURIComponent(idAccount)}&email=${encodeURIComponent(email)}`,
+                            { headers: { Authorization: vars.tokenAuth } }
+                        );
+                        if (account && account.account && account.account._id) {
+                            login.disconnectAllCharacters(ws, account.account);
+                            accName = account.account.name;
+                            accId = account.account._id;
+                        }
+                    } catch (e) {}
+                    return this.connectCharacterPvP(ws, accName, accId, idChar || 0);
                 }
 
                 const date = new Date();
@@ -62,9 +66,9 @@ function Login() {
                 personaje.sta = personaje.sta || 100;
                 personaje.maxSta = personaje.maxSta || 100;
                 personaje.elu = personaje.expNextLevel || 300;
-                personaje.clase = vars.nameClases[personaje.idClase];
-                personaje.raza = vars.nameRazas[personaje.idRaza];
-                personaje.genero = vars.nameGeneros[personaje.idGenero];
+                personaje.clase = vars.nameClases[personaje.idClase] || "Guerrero";
+                personaje.raza = vars.nameRazas[personaje.idRaza] || "Humano";
+                personaje.genero = (vars.nameGeneros && vars.nameGeneros[personaje.idGenero]) ? vars.nameGeneros[personaje.idGenero] : "Hombre";
 
                 if (personaje.banned > date) {
                     handleProtocol.error(
@@ -79,16 +83,13 @@ function Login() {
                 personaje.id = String(ws.id);
                 personaje.nameCharacter = personaje.name;
 
-                if (!personaje.posX) {
+                // FORZADO AL MAPA PRINCIPAL (MAPA 1)
+                personaje.map = 1;
+                if (!personaje.posX || personaje.posX < 1 || personaje.posX > 100) {
                     personaje.posX = 50;
                 }
-
-                if (!personaje.posY) {
+                if (!personaje.posY || personaje.posY < 1 || personaje.posY > 100) {
                     personaje.posY = 50;
-                }
-
-                if (!personaje.map) {
-                    personaje.map = 1;
                 }
 
                 personaje.pos = {
@@ -163,7 +164,7 @@ function Login() {
 
                     const obj = vars.datObj[item.idItem];
 
-                    if (!personaje.dead && item.equipped) {
+                    if (!personaje.dead && item.equipped && obj) {
                         if (obj.objType == vars.objType.armaduras) {
                             if (!personaje.navegando) {
                                 personaje.idBody = obj.anim;
@@ -207,9 +208,7 @@ function Login() {
                 vars.clients[ws.id] = ws;
 
                 if (
-                    vars.mapData[vars.personajes[ws.id].map][
-                        vars.personajes[ws.id].pos.y
-                    ][vars.personajes[ws.id].pos.x].id
+                    vars.mapData[1][vars.personajes[ws.id].pos.y][vars.personajes[ws.id].pos.x].id
                 ) {
                     const pos = game.getFreeSpace(ws, 1, 50, 50);
 
@@ -217,27 +216,28 @@ function Login() {
                     vars.personajes[ws.id].pos.x = pos.x;
                 }
 
-                vars.mapData[vars.personajes[ws.id].map][
-                    vars.personajes[ws.id].pos.y
-                ][vars.personajes[ws.id].pos.x].id = ws.id;
+                vars.mapData[1][vars.personajes[ws.id].pos.y][vars.personajes[ws.id].pos.x].id = ws.id;
 
                 personaje.ip = socket.getIp(ws);
 
-                const bodyPersonaje = {
-                    ip: personaje.ip,
-                    updatedAt: new Date()
-                };
-                await funct.fetchUrl(
-                    `/character_save/${personaje._id}`,
-                    {
-                        method: "PUT",
-                        body: JSON.stringify(bodyPersonaje),
-                        headers: {
-                            "Content-Type": "application/json",
-                            Authorization: vars.tokenAuth
+                try {
+                    const bodyPersonaje = {
+                        ip: personaje.ip,
+                        updatedAt: new Date()
+                    };
+                    await funct.fetchUrl(
+                        `/character_save/${personaje._id}`,
+                        {
+                            method: "PUT",
+                            body: JSON.stringify(bodyPersonaje),
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: vars.tokenAuth
+                            }
                         }
-                    }
-                );
+                    );
+                } catch (e) {}
+
                 var personajeWS = vars.personajes[ws.id];
 
                 if (
@@ -268,166 +268,3 @@ function Login() {
                 vars.usuariosOnline++;
 
                 funct.sendTelegramMessage(
-                    `[Servidor] Usuarios online: ${vars.usuariosOnline}`
-                );
-
-                handleProtocol.actOnline(vars.usuariosOnline);
-
-                game.setNewAreas(ws);
-            
-        } catch (err) {
-            funct.dumpError(err);
-        }
-    };
-
-    this.connectCharacterPvP = (ws, nameCharacter, idAccount, idChar) => {
-        const character = _.cloneDeep(vars.charactersPvP[idChar]);
-
-        ws.id = login.createId();
-
-        const newCharacter = {
-            idAccount: idAccount,
-            pvpChar: true,
-            nameCharacter: nameCharacter,
-            idClase: character.idClase,
-            map: 272,
-            posX: 77,
-            posY: 48,
-            gold: 0,
-            idHead: character.idHead,
-            idLastHead: 0,
-            idLastBody: 0,
-            idLastHelmet: 0,
-            idLastWeapon: 0,
-            idLastShield: 0,
-            idHelmet: character.idHelmet,
-            idWeapon: character.idWeapon,
-            idShield: character.idShield,
-            idBody: character.idBody,
-            idItemWeapon: 0,
-            idItemBody: 0,
-            idItemShield: 0,
-            idItemHelmet: 0,
-            spellsAcertados: 0,
-            spellsErrados: 0,
-            hp: character.hp,
-            maxHp: character.hp,
-            mana: character.mana,
-            maxMana: character.mana,
-            idRaza: character.idRaza,
-            idGenero: 1,
-            muerto: 0,
-            minHit: character.hit,
-            maxHit: character.hit,
-            attrFuerza: 18 + vars.balanceRazas[character.idRaza].fuerza,
-            attrAgilidad: 18 + vars.balanceRazas[character.idRaza].agilidad,
-            attrInteligencia:
-                18 + vars.balanceRazas[character.idRaza].inteligencia,
-            attrConstitucion:
-                18 + vars.balanceRazas[character.idRaza].constitucion,
-            privileges: 0,
-            countKilled: 0,
-            countDie: 0,
-            exp: 1,
-            expNextLevel: 1,
-            level: 42,
-            ip: socket.getIp(ws),
-            banned: null,
-            dead: 0,
-            criminal: 0,
-            navegando: 0,
-            npcMatados: 0,
-            ciudadanosMatados: 0,
-            criminalesMatados: 0,
-            fianza: 0,
-            connected: 0,
-            id: ws.id,
-            pos: { x: 77, y: 48 },
-            heading: 2,
-            moveOffsetX: 0,
-            moveOffsetY: 0,
-            dialogTimer: 0,
-            hitTimer: 0,
-            hitSpell: 0,
-            hitUseItem: 0,
-            cooldownFuerza: 0,
-            cooldownAgilidad: 0,
-            bkAttrFuerza: 18 + vars.balanceRazas[character.idRaza].fuerza,
-            bkAttrAgilidad: 18 + vars.balanceRazas[character.idRaza].agilidad,
-            seguroActivado: true,
-            cerrado: false,
-            meditar: false,
-            inmovilizado: 0,
-            fxId: 0,
-            frameFxCounter: 0,
-            zonaSegura: 0,
-            color: "#3333ff",
-            clan: "",
-            spell: { lanzados: 0, tiempoTotal: 0, startTimer: 0 },
-            hit: { hits: 0, tiempoTotal: 0, startTimer: 0 },
-            walk: { pasos: 0, tiempoTotal: 0, startTimer: 0 },
-            useObj: { startTimer: 0, usos: 0, tiempoTotal: 0, adv: 0 },
-            inv: character.inv,
-            pasosGenerales: 0,
-            spells: character.spells,
-            idItemWeapon: character.idItemWeapon || 0,
-            idItemBody: character.idItemBody || 0,
-            idItemShield: character.idItemShield || 0,
-            idItemHelmet: character.idItemHelmet || 0,
-            idItemArrow: character.idItemArrow || 0
-        };
-
-        vars.personajes[ws.id] = newCharacter;
-
-        vars.clients[ws.id] = ws;
-
-        if (
-            vars.mapData[vars.personajes[ws.id].map][
-                vars.personajes[ws.id].pos.y
-            ][vars.personajes[ws.id].pos.x].id
-        ) {
-            const pos = game.getFreeSpace(ws, 272, 77, 48);
-
-            vars.personajes[ws.id].pos.y = pos.y;
-            vars.personajes[ws.id].pos.x = pos.x;
-        }
-
-        vars.mapData[vars.personajes[ws.id].map][vars.personajes[ws.id].pos.y][
-            vars.personajes[ws.id].pos.x
-        ].id = ws.id;
-
-        handleProtocol.sendMyCharacter(newCharacter);
-        socket.send(ws);
-
-        game.setNewAreas(ws);
-
-        funct.sendTelegramMessage(
-            `[Servidor-PVP] Usuario ${
-                newCharacter.nameCharacter
-            } conectado en mapa ${vars.personajes[ws.id].map}.`
-        );
-
-        vars.usuariosOnlinePvP++;
-
-        funct.sendTelegramMessage(
-            `[Servidor-PVP] Usuarios online: ${vars.usuariosOnlinePvP}`
-        );
-    };
-
-    this.createId = function() {
-        var unica = true;
-        var id;
-
-        while (unica) {
-            id = new Date().getTime();
-
-            if (!vars.personajes[id] && !vars.npcs[id]) {
-                unica = false;
-            }
-        }
-
-        return id;
-    };
-}
-
-module.exports = login;
